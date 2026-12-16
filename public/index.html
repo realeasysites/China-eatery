@@ -80,7 +80,7 @@
   <main id="top">
     <!-- HERO: headline + takeout ticket -->
     <section class="hero">
-      <div class="hero__bg ph" data-img="/img/hero.jpg" data-label=""></div>
+      <div class="hero__bg" aria-hidden="true"></div>
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <p class="eyebrow">Take out &amp; eat in · Old Orchard Beach, ME</p>
@@ -91,27 +91,34 @@
             <a class="btn btn--ghost btn--lg" href="tel:+12079372236">Call it in</a>
           </div>
         </div>
+        <figure class="hero__photo">
+          <img src="/img/hero.jpg" alt="China Eatery storefront with its red 華廚 awning on Ocean Park Road" width="1800" height="1350" fetchpriority="high">
+          <figcaption>5 Ocean Park Rd · Old Orchard Beach</figcaption>
+        </figure>
+      </div>
+    </section>
 
-        <aside class="ticket" aria-label="Today at China Eatery">
-          <div class="ticket__head">
-            <span>ORDER TICKET</span>
-            <span id="ticketDay">TODAY</span>
-          </div>
+    <div class="wrap">
+      <aside class="ticket ticket--bar" aria-label="Today at China Eatery">
+        <div class="ticket__head">
+          <span>ORDER TICKET</span>
+          <span id="ticketDay">TODAY</span>
+        </div>
+        <div class="ticket__body">
           <dl class="ticket__rows">
-            <div><dt>Hours</dt><dd id="ticketHours">11:00am – 9:30pm</dd></div>
+            <div><dt>Hours today</dt><dd id="ticketHours">11:00am – 9:30pm</dd></div>
             <div><dt>Status</dt><dd id="ticketStatus">Open today</dd></div>
-            <div><dt>Where</dt><dd>5 Ocean Park Rd<br>Old Orchard Beach</dd></div>
-            <div><dt>Service</dt><dd>Take out · Eat in<br>Delivery (call)</dd></div>
+            <div><dt>Where</dt><dd>5 Ocean Park Rd</dd></div>
+            <div><dt>Service</dt><dd>Take out · Eat in · Delivery (call)</dd></div>
           </dl>
           <div class="ticket__badge">
             <strong>Open year round</strong>
             <span>Open on all holidays · All major cards</span>
           </div>
-          <div class="ticket__tear" aria-hidden="true"></div>
           <a class="ticket__foot" href="tel:+12079372236">☎ 207-937-2236</a>
-        </aside>
-      </div>
-    </section>
+        </div>
+      </aside>
+    </div>
 
     <!-- FAVORITES STRIP -->
     <section class="favs" aria-labelledby="favsTitle">
