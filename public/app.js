@@ -7,7 +7,10 @@
 
   // ---------- Hours (edit here if the owner changes them) ----------
   // 0 = Sunday. [openHour, closeHour] in 24h; null = closed that day.
-  const HOURS = { 0: [11, 22], 1: [11, 22], 2: [11, 22], 3: [11, 22], 4: [11, 22], 5: [11, 22], 6: [11, 22] };
+  // From the printed menu: Sun–Thu 11:00am–9:30pm, Fri–Sat 11:00am–10:00pm.
+  const HOURS = { 0: [11, 21.5], 1: [11, 21.5], 2: [11, 21.5], 3: [11, 21.5], 4: [11, 21.5], 5: [11, 22], 6: [11, 22] };
+  // Popular picks shown in the strip under the hero (menu ids from lib/menu.js)
+  const FAV_IDS = ['chicken-orange-chicken', 'chicken-general-tso-s-chicken', 'appetizers-crab-rangoon', 'appetizers-pu-pu-platter-for-two'];
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const fmtH = (h) => { const m = Math.round((h % 1) * 60); const hr = Math.floor(h); const s = hr >= 12 ? 'pm' : 'am'; const h12 = hr % 12 || 12; return h12 + (m ? ':' + String(m).padStart(2, '0') : '') + s; };
 
@@ -37,6 +40,7 @@
     ts.textContent = open ? 'Open now' : 'Closed right now';
     ts.className = open ? 'open' : 'closed';
     $('#ticketDay').textContent = DAYS[now.day].toUpperCase();
+    $('#ticketHours').textContent = today ? `${fmtH(today[0])} – ${fmtH(today[1])}` : 'Closed today';
 
     $('#hoursBody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => {
       const h = HOURS[d];
@@ -82,6 +86,15 @@
       </button>`).join('');
   }
 
+  const tagClass = (t) => (t === 'Spicy' ? 'tag--hot' : t === 'Gluten free' ? 'tag--gf' : 'tag--pop');
+  const tagsHtml = (it) => (it.tags || []).map((t) => `<span class="item__tag ${tagClass(t)}">${esc(t)}</span>`).join('');
+  const FAV_BLURBS = {
+    'chicken-orange-chicken': 'Crispy chicken in a sweet, tangy orange sauce. Served with white rice.',
+    'chicken-general-tso-s-chicken': 'Crispy chunks in our sweet and spicy house sauce. Served with white rice.',
+    'appetizers-crab-rangoon': 'Golden, crunchy wontons with a creamy filling. 6 or 10 pieces.',
+    'appetizers-pu-pu-platter-for-two': 'Fingers, teriyaki, egg rolls, shrimp, rangoon, ribs and wings for two.',
+  };
+
   function renderMenu() {
     $('#menuTabs').innerHTML = MENU.map((c, i) => `<button class="tab" role="tab" type="button" aria-selected="${i === 0}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
     $('#menuBody').innerHTML = MENU.map((c) => `
@@ -90,25 +103,45 @@
         ${c.note ? `<p class="cat__note">${esc(c.note)}</p>` : ''}
         ${c.items.map((it) => `
           <div class="item">
-            <div class="item__name">${esc(it.name)}${it.tag ? `<span class="item__tag">${esc(it.tag)}</span>` : ''}<span class="lead"></span></div>
+            <div class="item__name">${it.num ? `<span class="item__num">${esc(it.num)}</span>` : ''}<span>${esc(it.name)}</span>${tagsHtml(it)}<span class="lead"></span></div>
             ${it.desc ? `<p class="item__desc">${esc(it.desc)}</p>` : ''}
             <div class="item__opts">${optButtons(it)}</div>
           </div>`).join('')}
       </div>`).join('');
 
-    const favs = (MENU.find((c) => c.id === 'favorites') || { items: [] }).items
-      .concat(['egg-roll', 'crab-rangoon'].map((id) => items.get(id)).filter(Boolean))
-      .slice(0, 4);
-    $('#favsRow').innerHTML = favs.map((it) => `
+    const favs = FAV_IDS.map((id) => items.get(id)).filter(Boolean);
+    $('#favsRow').innerHTML = favs.map((it) => {
+      const low = Math.min(...it.options.map((o) => o.price));
+      return `
       <article class="fav">
-        <div class="fav__img ph" data-img="/img/${it.photo || it.id}.jpg" data-label="Photo: ${esc(it.name)}">${it.tag ? `<span class="fav__tag">${esc(it.tag)}</span>` : ''}</div>
+        <div class="fav__top"><span class="fav__price">${it.options.length > 1 ? 'from ' : ''}${money(low)}</span><span class="fav__char" aria-hidden="true">華</span></div>
         <div class="fav__body">
-          <h3>${esc(it.name)}</h3>
-          <p>${esc(it.desc)}</p>
+          <h3>${esc(it.name.replace(/ \(for two\)/, ''))}</h3>
+          <p>${esc(FAV_BLURBS[it.id] || it.desc)}</p>
           <button class="fav__add" type="button" data-add="${it.id}" data-opt="0">+ Add to order</button>
         </div>
-      </article>`).join('');
-    loadPhotos();
+      </article>`;
+    }).join('');
+    watchTabs();
+  }
+
+  // Highlight the tab for the section being read
+  function watchTabs() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const id = e.target.id.replace('cat-', '');
+        const strip = $('#menuTabs');
+        document.querySelectorAll('.tab').forEach((t) => {
+          const on = t.dataset.cat === id;
+          t.setAttribute('aria-selected', String(on));
+          // Scroll only the tab strip sideways; scrollIntoView would interrupt the page scroll
+          if (on) strip.scrollTo({ left: t.offsetLeft - strip.clientWidth / 2 + t.clientWidth / 2, behavior: 'smooth' });
+        });
+      });
+    }, { rootMargin: '-160px 0px -60% 0px' });
+    document.querySelectorAll('.cat').forEach((c) => io.observe(c));
   }
 
   function addToBag(id, opt) {
@@ -117,7 +150,10 @@
     const o = item.options[opt];
     const existing = bag.find((l) => l.id === id && l.option === opt);
     if (existing) existing.qty = Math.min(50, existing.qty + 1);
-    else bag.push({ id, option: opt, qty: 1, name: o.label ? `${item.name} (${o.label})` : item.name, price: o.price });
+    else {
+      const base = item.num ? `${item.num}. ${item.name}` : item.name;
+      bag.push({ id, option: opt, qty: 1, name: o.label ? `${base} (${o.label})` : base, price: o.price });
+    }
     saveBag();
     renderBag();
   }
@@ -174,7 +210,7 @@
   async function postJSON(url, data) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body.error || 'Something went wrong. Please call us at 207-934-2888.');
+    if (!r.ok) throw new Error(body.error || 'Something went wrong. Please call us at 207-937-2236.');
     return body;
   }
 
@@ -227,6 +263,6 @@
     renderMenu();
     renderBag();
   }).catch(() => {
-    $('#menuBody').innerHTML = '<p>Menu is loading slowly. Call us at <a href="tel:+12079342888">207-934-2888</a> to order.</p>';
+    $('#menuBody').innerHTML = '<p>Menu is loading slowly. Call us at <a href="tel:+12079372236">207-937-2236</a> to order.</p>';
   });
 })();

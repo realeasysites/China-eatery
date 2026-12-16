@@ -1,6 +1,6 @@
 # China Eatery — Website
 
-Chinese takeout & dine-in, 5 Ocean Park Rd, Old Orchard Beach, ME 04064 · 207-934-2888
+Chinese takeout & dine-in, 5 Ocean Park Rd, Old Orchard Beach, ME 04064 · 207-937-2236
 
 Built by [Real Easy Sites](https://getrealeasysites.com).
 

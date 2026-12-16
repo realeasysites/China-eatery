@@ -1,15 +1,10 @@
-# Photo slots
-
-Drop a JPG here with one of these names and the site shows it automatically (no code changes):
+# Photos (real, supplied by Kivvy Dec 16 2026, EXIF/GPS stripped)
 
 | File | Where it shows |
 |---|---|
-| `hero.jpg` | Big background behind the headline (wide, landscape) |
-| `orange-chicken.jpg` | Favorites strip |
-| `general-tso.jpg` | Favorites strip |
-| `hunan-chicken.jpg` | Favorites strip |
-| `buddhas-delight.jpg` | Favorites strip |
-| `storefront.jpg` | Hours & Map section |
+| `hero.jpg` | Hero background (red awning storefront) |
+| `sign.jpg` | Hours & Map section (road sign + Grand Opening banner) |
+| `dining.jpg`, `counter.jpg`, `lounge.jpg` | "Pull up a chair" gallery |
+| `counter-wide.jpg` | Spare |
 
-Until a file exists, a red placeholder labeled with the photo it needs is shown.
-Also replace `/og.png` with the client's logo when we have it (logo is the share image).
+No food photos yet. Popular-dish cards use a styled red top instead. `/og.png` is a wordmark made to match their sign.
